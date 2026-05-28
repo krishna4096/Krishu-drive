@@ -1,0 +1,3151 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Krishu Telegram Drive</title>
+    <meta name="description" content="Cloud storage powered by Telegram">
+    <meta name="theme-color" content="#0a0e17">
+    <!-- PWA Manifest (inline data URI) -->
+    <link rel="manifest" href="data:application/json;charset=utf-8,%7B%22name%22%3A%22Krishu%20Telegram%20Drive%22%2C%22short_name%22%3A%22Krishu%20Drive%22%2C%22description%22%3A%22Cloud%20storage%20powered%20by%20Telegram%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230a0e17%22%2C%22theme_color%22%3A%22%2300e5a0%22%2C%22icons%22%3A%5B%5D%7D">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <style>
+        /* ============================================
+           CSS CUSTOM PROPERTIES (THEMING)
+           ============================================ */
+        :root {
+            --bg-primary: #0a0e17;
+            --bg-secondary: #111827;
+            --bg-tertiary: #1a2332;
+            --glass-bg: rgba(17, 24, 39, 0.65);
+            --glass-bg-strong: rgba(17, 24, 39, 0.85);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --glass-border-hover: rgba(255, 255, 255, 0.15);
+            --text-primary: #f0f2f5;
+            --text-secondary: #8b95a5;
+            --text-muted: #4b5563;
+            --accent: #00e5a0;
+            --accent-hover: #00c98a;
+            --accent-dim: rgba(0, 229, 160, 0.12);
+            --accent-glow: rgba(0, 229, 160, 0.25);
+            --cyan: #00b8d4;
+            --cyan-dim: rgba(0, 184, 212, 0.12);
+            --danger: #ff4757;
+            --danger-dim: rgba(255, 71, 87, 0.12);
+            --warning: #ffa502;
+            --warning-dim: rgba(255, 165, 2, 0.12);
+            --success: #00e5a0;
+            --card-bg: rgba(255, 255, 255, 0.04);
+            --card-hover: rgba(255, 255, 255, 0.08);
+            --sidebar-w: 260px;
+            --radius: 14px;
+            --radius-sm: 8px;
+            --radius-xs: 6px;
+            --shadow: 0 8px 32px rgba(0,0,0,0.3);
+            --shadow-sm: 0 2px 8px rgba(0,0,0,0.2);
+        }
+
+        [data-theme="light"] {
+            --bg-primary: #f0f2f5;
+            --bg-secondary: #ffffff;
+            --bg-tertiary: #e8eaed;
+            --glass-bg: rgba(255, 255, 255, 0.65);
+            --glass-bg-strong: rgba(255, 255, 255, 0.88);
+            --glass-border: rgba(0, 0, 0, 0.08);
+            --glass-border-hover: rgba(0, 0, 0, 0.15);
+            --text-primary: #1a1a2e;
+            --text-secondary: #6b7280;
+            --text-muted: #9ca3af;
+            --accent: #00c98a;
+            --accent-hover: #00b078;
+            --accent-dim: rgba(0, 201, 138, 0.1);
+            --accent-glow: rgba(0, 201, 138, 0.2);
+            --card-bg: rgba(0, 0, 0, 0.03);
+            --card-hover: rgba(0, 0, 0, 0.06);
+            --shadow: 0 8px 32px rgba(0,0,0,0.08);
+            --shadow-sm: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        /* ============================================
+           BASE RESET & GLOBAL STYLES
+           ============================================ */
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+            transition: background 0.4s ease, color 0.4s ease;
+        }
+
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 600;
+            line-height: 1.2;
+        }
+
+        a { color: var(--accent); text-decoration: none; }
+        a:hover { text-decoration: underline; }
+
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--text-muted); border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--text-secondary); }
+
+        ::selection { background: var(--accent); color: #000; }
+
+        /* ============================================
+           ANIMATED BACKGROUND
+           ============================================ */
+        .bg-animation {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(100px);
+            opacity: 0.5;
+            animation: orbFloat 25s ease-in-out infinite;
+        }
+
+        .orb-1 {
+            width: 500px; height: 500px;
+            background: radial-gradient(circle, var(--accent-glow), transparent 70%);
+            top: -10%; left: -5%;
+            animation-duration: 22s;
+        }
+
+        .orb-2 {
+            width: 400px; height: 400px;
+            background: radial-gradient(circle, rgba(0,184,212,0.15), transparent 70%);
+            top: 50%; right: -8%;
+            animation-duration: 28s;
+            animation-delay: -8s;
+        }
+
+        .orb-3 {
+            width: 350px; height: 350px;
+            background: radial-gradient(circle, rgba(0,229,160,0.1), transparent 70%);
+            bottom: -5%; left: 30%;
+            animation-duration: 30s;
+            animation-delay: -15s;
+        }
+
+        @keyframes orbFloat {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            25% { transform: translate(60px, -40px) scale(1.1); }
+            50% { transform: translate(-30px, 50px) scale(0.95); }
+            75% { transform: translate(40px, 20px) scale(1.05); }
+        }
+
+        /* ============================================
+           LAYOUT STRUCTURE
+           ============================================ */
+        .app-container {
+            display: flex;
+            min-height: 100vh;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* ============================================
+           SIDEBAR NAVIGATION
+           ============================================ */
+        .sidebar {
+            width: var(--sidebar-w);
+            min-height: 100vh;
+            background: var(--glass-bg-strong);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border-right: 1px solid var(--glass-border);
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            top: 0; left: 0;
+            z-index: 100;
+            transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .sidebar-header {
+            padding: 24px 20px;
+            border-bottom: 1px solid var(--glass-border);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .sidebar-logo {
+            width: 40px; height: 40px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--accent), var(--cyan));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            color: #000;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .sidebar-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 17px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .sidebar-subtitle {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 1px;
+        }
+
+        .sidebar-nav {
+            list-style: none;
+            padding: 16px 12px;
+            flex: 1;
+        }
+
+        .sidebar-nav li {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            color: var(--text-secondary);
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            margin-bottom: 4px;
+            position: relative;
+            user-select: none;
+        }
+
+        .sidebar-nav li:hover {
+            background: var(--card-hover);
+            color: var(--text-primary);
+        }
+
+        .sidebar-nav li.active {
+            background: var(--accent-dim);
+            color: var(--accent);
+        }
+
+        .sidebar-nav li.active::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 3px;
+            height: 20px;
+            background: var(--accent);
+            border-radius: 0 3px 3px 0;
+        }
+
+        .sidebar-nav li i {
+            width: 20px;
+            text-align: center;
+            font-size: 15px;
+        }
+
+        .sidebar-footer {
+            padding: 16px 12px;
+            border-top: 1px solid var(--glass-border);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .sidebar-footer .connection-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 16px;
+            border-radius: var(--radius-sm);
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .status-dot {
+            width: 8px; height: 8px;
+            border-radius: 50%;
+            background: var(--text-muted);
+            flex-shrink: 0;
+        }
+
+        .status-dot.connected { background: var(--accent); box-shadow: 0 0 8px var(--accent-glow); }
+        .status-dot.error { background: var(--danger); box-shadow: 0 0 8px var(--danger-dim); }
+
+        /* ============================================
+           MAIN CONTENT AREA
+           ============================================ */
+        .main-content {
+            flex: 1;
+            margin-left: var(--sidebar-w);
+            min-height: 100vh;
+            transition: margin-left 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .page {
+            display: none;
+            padding: 32px;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .page.active { display: block; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .page-header {
+            margin-bottom: 28px;
+        }
+
+        .page-header h1 {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .page-header p {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        /* ============================================
+           MOBILE HEADER
+           ============================================ */
+        .mobile-header {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            height: 56px;
+            background: var(--glass-bg-strong);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border-bottom: 1px solid var(--glass-border);
+            z-index: 90;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 16px;
+        }
+
+        .mobile-header .menu-btn,
+        .mobile-header .theme-btn-mobile {
+            width: 40px; height: 40px;
+            border: none;
+            background: var(--card-bg);
+            color: var(--text-primary);
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s;
+        }
+
+        .mobile-header .menu-btn:hover,
+        .mobile-header .theme-btn-mobile:hover {
+            background: var(--card-hover);
+        }
+
+        .mobile-header .app-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        /* Overlay for sidebar on mobile */
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 99;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .sidebar-overlay.active {
+            display: block;
+            opacity: 1;
+        }
+
+        /* ============================================
+           STAT CARDS (HOME PAGE)
+           ============================================ */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+
+        .stat-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius);
+            padding: 20px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--accent), var(--cyan));
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .stat-card:hover::before { opacity: 1; }
+
+        .stat-card:hover {
+            border-color: var(--glass-border-hover);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+
+        .stat-icon {
+            width: 42px; height: 42px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            margin-bottom: 14px;
+        }
+
+        .stat-icon.green { background: var(--accent-dim); color: var(--accent); }
+        .stat-icon.cyan { background: var(--cyan-dim); color: var(--cyan); }
+        .stat-icon.orange { background: var(--warning-dim); color: var(--warning); }
+        .stat-icon.red { background: var(--danger-dim); color: var(--danger); }
+
+        .stat-value {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 26px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        /* ============================================
+           QUICK UPLOAD ZONE (HOME)
+           ============================================ */
+        .quick-upload-zone {
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 2px dashed var(--glass-border);
+            border-radius: var(--radius);
+            padding: 48px 32px;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            margin-bottom: 32px;
+        }
+
+        .quick-upload-zone:hover,
+        .quick-upload-zone.drag-over {
+            border-color: var(--accent);
+            background: var(--accent-dim);
+        }
+
+        .quick-upload-zone .upload-icon {
+            font-size: 48px;
+            color: var(--accent);
+            margin-bottom: 16px;
+            opacity: 0.7;
+        }
+
+        .quick-upload-zone h3 {
+            font-size: 18px;
+            margin-bottom: 8px;
+        }
+
+        .quick-upload-zone p {
+            color: var(--text-secondary);
+            font-size: 13px;
+        }
+
+        /* ============================================
+           UPLOAD PROGRESS SECTION
+           ============================================ */
+        .upload-progress-list {
+            margin-bottom: 24px;
+        }
+
+        .upload-item {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-sm);
+            padding: 14px 18px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .upload-item .file-icon-sm {
+            width: 36px; height: 36px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            flex-shrink: 0;
+        }
+
+        .upload-item .upload-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .upload-item .upload-name {
+            font-size: 13px;
+            font-weight: 500;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .upload-item .upload-size {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .progress-bar-container {
+            width: 100%;
+            height: 4px;
+            background: var(--card-bg);
+            border-radius: 2px;
+            margin-top: 6px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent), var(--cyan));
+            border-radius: 2px;
+            transition: width 0.3s ease;
+            width: 0%;
+        }
+
+        .upload-item .upload-status {
+            font-size: 11px;
+            font-weight: 600;
+            flex-shrink: 0;
+            white-space: nowrap;
+        }
+
+        .upload-item .upload-status.uploading { color: var(--accent); }
+        .upload-item .upload-status.success { color: var(--success); }
+        .upload-item .upload-status.error { color: var(--danger); }
+
+        .upload-item .retry-btn {
+            background: var(--danger-dim);
+            color: var(--danger);
+            border: none;
+            padding: 4px 10px;
+            border-radius: var(--radius-xs);
+            font-size: 11px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .upload-item .retry-btn:hover {
+            background: var(--danger);
+            color: #fff;
+        }
+
+        /* ============================================
+           FILE CARDS (UPLOADS PAGE)
+           ============================================ */
+        .toolbar {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .search-box {
+            flex: 1;
+            min-width: 200px;
+            position: relative;
+        }
+
+        .search-box i {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 10px 14px 10px 40px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-sm);
+            color: var(--text-primary);
+            font-size: 14px;
+            font-family: 'DM Sans', sans-serif;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .search-box input:focus {
+            border-color: var(--accent);
+        }
+
+        .search-box input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .filter-btn, .sort-btn, .upload-btn-toolbar {
+            padding: 10px 16px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-sm);
+            color: var(--text-secondary);
+            font-size: 13px;
+            font-family: 'DM Sans', sans-serif;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+        }
+
+        .filter-btn:hover, .sort-btn:hover {
+            border-color: var(--glass-border-hover);
+            color: var(--text-primary);
+        }
+
+        .filter-btn.active {
+            background: var(--accent-dim);
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .upload-btn-toolbar {
+            background: linear-gradient(135deg, var(--accent), var(--cyan));
+            border: none;
+            color: #000;
+            font-weight: 600;
+        }
+
+        .upload-btn-toolbar:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+
+        /* Filter pills row */
+        .filter-pills {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .filter-pill {
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+            background: var(--card-bg);
+            border: 1px solid var(--glass-border);
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.2s;
+            user-select: none;
+        }
+
+        .filter-pill:hover {
+            border-color: var(--glass-border-hover);
+            color: var(--text-primary);
+        }
+
+        .filter-pill.active {
+            background: var(--accent-dim);
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        /* File grid */
+        .files-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 16px;
+        }
+
+        .file-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius);
+            overflow: hidden;
+            transition: all 0.3s ease;
+            position: relative;
+            animation: cardIn 0.4s ease;
+        }
+
+        @keyframes cardIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .file-card:hover {
+            border-color: var(--glass-border-hover);
+            transform: translateY(-3px);
+            box-shadow: var(--shadow);
+        }
+
+        .file-card .thumbnail {
+            width: 100%;
+            height: 140px;
+            background: var(--bg-tertiary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+            cursor: pointer;
+        }
+
+        .file-card .thumbnail img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .file-card .thumbnail .file-type-icon {
+            font-size: 40px;
+            opacity: 0.5;
+        }
+
+        .file-card .thumbnail .play-overlay {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0,0,0,0.3);
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .file-card:hover .thumbnail .play-overlay {
+            opacity: 1;
+        }
+
+        .play-overlay i {
+            font-size: 32px;
+            color: #fff;
+            text-shadow: 0 2px 8px rgba(0,0,0,0.5);
+        }
+
+        .file-card .card-body {
+            padding: 14px 16px;
+        }
+
+        .file-card .file-name {
+            font-weight: 600;
+            font-size: 14px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin-bottom: 6px;
+        }
+
+        .file-card .file-meta {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-bottom: 12px;
+        }
+
+        .file-card .file-meta span {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .file-card .card-actions {
+            display: flex;
+            gap: 6px;
+        }
+
+        .card-actions .action-btn {
+            flex: 1;
+            padding: 7px 0;
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-xs);
+            background: transparent;
+            color: var(--text-secondary);
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+        }
+
+        .card-actions .action-btn:hover {
+            background: var(--card-hover);
+            color: var(--text-primary);
+            border-color: var(--glass-border-hover);
+        }
+
+        .card-actions .action-btn.download:hover { color: var(--accent); border-color: var(--accent); }
+        .card-actions .action-btn.copy:hover { color: var(--cyan); border-color: var(--cyan); }
+        .card-actions .action-btn.delete:hover { color: var(--danger); border-color: var(--danger); }
+
+        /* File type badge */
+        .file-type-badge {
+            position: absolute;
+            top: 10px; right: 10px;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            background: rgba(0,0,0,0.6);
+            color: #fff;
+            backdrop-filter: blur(8px);
+        }
+
+        /* Empty state */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        .empty-state i {
+            font-size: 64px;
+            color: var(--text-muted);
+            opacity: 0.3;
+            margin-bottom: 16px;
+        }
+
+        .empty-state h3 {
+            font-size: 18px;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+        }
+
+        .empty-state p {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        /* ============================================
+           SETTINGS PAGE
+           ============================================ */
+        .settings-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius);
+            padding: 28px;
+            max-width: 600px;
+        }
+
+        .settings-card h3 {
+            font-size: 16px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .settings-card h3 i { color: var(--accent); }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 500;
+            margin-bottom: 6px;
+            color: var(--text-secondary);
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 10px 14px;
+            background: var(--card-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-sm);
+            color: var(--text-primary);
+            font-size: 14px;
+            font-family: 'DM Sans', sans-serif;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .form-group input:focus {
+            border-color: var(--accent);
+        }
+
+        .form-group input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .form-group .hint {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        .btn-primary {
+            padding: 10px 24px;
+            background: linear-gradient(135deg, var(--accent), var(--cyan));
+            border: none;
+            border-radius: var(--radius-sm);
+            color: #000;
+            font-size: 14px;
+            font-weight: 600;
+            font-family: 'DM Sans', sans-serif;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            padding: 10px 24px;
+            background: var(--card-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-sm);
+            color: var(--text-primary);
+            font-size: 14px;
+            font-weight: 500;
+            font-family: 'DM Sans', sans-serif;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-secondary:hover {
+            background: var(--card-hover);
+            border-color: var(--glass-border-hover);
+        }
+
+        .btn-danger {
+            padding: 10px 24px;
+            background: var(--danger-dim);
+            border: 1px solid var(--danger);
+            border-radius: var(--radius-sm);
+            color: var(--danger);
+            font-size: 14px;
+            font-weight: 600;
+            font-family: 'DM Sans', sans-serif;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-danger:hover {
+            background: var(--danger);
+            color: #fff;
+        }
+
+        .settings-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 24px;
+        }
+
+        /* ============================================
+           ABOUT PAGE
+           ============================================ */
+        .about-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius);
+            padding: 32px;
+            max-width: 600px;
+        }
+
+        .about-card .about-logo {
+            width: 64px; height: 64px;
+            border-radius: 16px;
+            background: linear-gradient(135deg, var(--accent), var(--cyan));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            color: #000;
+            font-weight: 800;
+            margin-bottom: 20px;
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        .about-card h2 {
+            font-size: 22px;
+            margin-bottom: 4px;
+        }
+
+        .about-card .version {
+            font-size: 12px;
+            color: var(--accent);
+            margin-bottom: 16px;
+        }
+
+        .about-card .about-desc {
+            font-size: 14px;
+            color: var(--text-secondary);
+            line-height: 1.7;
+            margin-bottom: 24px;
+        }
+
+        .feature-list {
+            list-style: none;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .feature-list li {
+            font-size: 13px;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .feature-list li i {
+            color: var(--accent);
+            font-size: 11px;
+        }
+
+        /* ============================================
+           PREVIEW MODAL
+           ============================================ */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.8);
+            backdrop-filter: blur(8px);
+            z-index: 200;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+            animation: fadeIn 0.2s ease;
+        }
+
+        .modal-content {
+            background: var(--glass-bg-strong);
+            backdrop-filter: blur(24px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius);
+            max-width: 900px;
+            width: 100%;
+            max-height: 90vh;
+            overflow: auto;
+            position: relative;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 14px; right: 14px;
+            width: 36px; height: 36px;
+            border-radius: 50%;
+            background: rgba(0,0,0,0.5);
+            border: none;
+            color: #fff;
+            font-size: 16px;
+            cursor: pointer;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s;
+        }
+
+        .modal-close:hover { background: rgba(0,0,0,0.8); }
+
+        .modal-body {
+            padding: 24px;
+        }
+
+        .modal-body .preview-area {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 300px;
+            margin-bottom: 20px;
+            background: var(--card-bg);
+            border-radius: var(--radius-sm);
+            overflow: hidden;
+        }
+
+        .modal-body .preview-area img {
+            max-width: 100%;
+            max-height: 500px;
+            object-fit: contain;
+        }
+
+        .modal-body .preview-area video {
+            max-width: 100%;
+            max-height: 500px;
+        }
+
+        .modal-body .preview-area .large-icon {
+            font-size: 80px;
+            color: var(--text-muted);
+            opacity: 0.4;
+        }
+
+        .modal-body .file-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .modal-body .detail-item {
+            padding: 10px;
+            background: var(--card-bg);
+            border-radius: var(--radius-xs);
+        }
+
+        .modal-body .detail-item .detail-label {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-bottom: 2px;
+        }
+
+        .modal-body .detail-item .detail-value {
+            font-size: 13px;
+            font-weight: 500;
+            word-break: break-all;
+        }
+
+        /* ============================================
+           TOAST NOTIFICATIONS
+           ============================================ */
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 300;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .toast {
+            background: var(--glass-bg-strong);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-sm);
+            padding: 14px 18px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 280px;
+            max-width: 400px;
+            box-shadow: var(--shadow);
+            animation: toastIn 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+            transition: all 0.3s ease;
+        }
+
+        .toast.removing {
+            opacity: 0;
+            transform: translateX(100%);
+        }
+
+        @keyframes toastIn {
+            from { opacity: 0; transform: translateX(100px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .toast .toast-icon {
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        .toast.success .toast-icon { color: var(--success); }
+        .toast.error .toast-icon { color: var(--danger); }
+        .toast.warning .toast-icon { color: var(--warning); }
+        .toast.info .toast-icon { color: var(--cyan); }
+
+        .toast .toast-msg {
+            font-size: 13px;
+            flex: 1;
+        }
+
+        .toast .toast-dismiss {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 14px;
+            padding: 4px;
+            transition: color 0.2s;
+        }
+
+        .toast .toast-dismiss:hover { color: var(--text-primary); }
+
+        /* ============================================
+           SORT DROPDOWN
+           ============================================ */
+        .sort-dropdown {
+            position: relative;
+        }
+
+        .sort-menu {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            margin-top: 4px;
+            background: var(--glass-bg-strong);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-sm);
+            padding: 6px;
+            min-width: 180px;
+            z-index: 50;
+            box-shadow: var(--shadow);
+            display: none;
+        }
+
+        .sort-menu.open { display: block; }
+
+        .sort-menu button {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            width: 100%;
+            padding: 8px 12px;
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 13px;
+            font-family: 'DM Sans', sans-serif;
+            cursor: pointer;
+            border-radius: var(--radius-xs);
+            transition: all 0.15s;
+        }
+
+        .sort-menu button:hover {
+            background: var(--card-hover);
+            color: var(--text-primary);
+        }
+
+        .sort-menu button.active {
+            color: var(--accent);
+        }
+
+        /* ============================================
+           RECENT FILES (HOME)
+           ============================================ */
+        .recent-section h3 {
+            font-size: 16px;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .recent-section h3 i { color: var(--accent); font-size: 14px; }
+
+        .recent-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .recent-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .recent-item:hover {
+            border-color: var(--glass-border-hover);
+            background: var(--card-hover);
+        }
+
+        .recent-item .recent-icon {
+            width: 36px; height: 36px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            flex-shrink: 0;
+        }
+
+        .recent-item .recent-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .recent-item .recent-name {
+            font-size: 13px;
+            font-weight: 500;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .recent-item .recent-meta {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .recent-item .recent-action {
+            color: var(--text-muted);
+            font-size: 14px;
+            transition: color 0.2s;
+        }
+
+        .recent-item:hover .recent-action { color: var(--text-primary); }
+
+        /* ============================================
+           THEME TOGGLE
+           ============================================ */
+        .theme-toggle-btn {
+            width: 100%;
+            padding: 10px 16px;
+            background: var(--card-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-sm);
+            color: var(--text-secondary);
+            font-size: 13px;
+            font-family: 'DM Sans', sans-serif;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.2s;
+        }
+
+        .theme-toggle-btn:hover {
+            background: var(--card-hover);
+            color: var(--text-primary);
+        }
+
+        /* ============================================
+           LOADING SPINNER
+           ============================================ */
+        .spinner {
+            width: 20px; height: 20px;
+            border: 2px solid var(--card-bg);
+            border-top-color: var(--accent);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        .spinner-lg {
+            width: 40px; height: 40px;
+            border-width: 3px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .loading-center {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px;
+        }
+
+        /* ============================================
+           RESPONSIVE DESIGN
+           ============================================ */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .sidebar.open {
+                transform: translateX(0);
+            }
+
+            .mobile-header {
+                display: flex;
+            }
+
+            .main-content {
+                margin-left: 0;
+                padding-top: 56px;
+            }
+
+            .page {
+                padding: 20px 16px;
+            }
+
+            .page-header h1 {
+                font-size: 22px;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .files-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .modal-body .file-details {
+                grid-template-columns: 1fr;
+            }
+
+            .feature-list {
+                grid-template-columns: 1fr;
+            }
+
+            .toolbar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .search-box {
+                min-width: unset;
+            }
+
+            .toolbar .filter-btn,
+            .toolbar .sort-btn,
+            .toolbar .upload-btn-toolbar {
+                justify-content: center;
+            }
+
+            .toast {
+                min-width: unset;
+                max-width: calc(100vw - 40px);
+            }
+
+            .toast-container {
+                left: 20px;
+                right: 20px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* ============================================
+           REDUCED MOTION PREFERENCE
+           ============================================ */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+            .orb { animation: none !important; }
+        }
+
+        /* ============================================
+           MISC UTILITIES
+           ============================================ */
+        .hidden { display: none !important; }
+        .text-accent { color: var(--accent); }
+        .text-muted { color: var(--text-muted); }
+        .text-danger { color: var(--danger); }
+        .mb-4 { margin-bottom: 16px; }
+        .mb-6 { margin-bottom: 24px; }
+        .gap-2 { gap: 8px; }
+        .flex { display: flex; }
+        .items-center { align-items: center; }
+        .justify-between { justify-content: space-between; }
+    </style>
+</head>
+<body>
+    <!-- ============================================
+         ANIMATED BACKGROUND ORBS
+         ============================================ -->
+    <div class="bg-animation">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+    </div>
+
+    <!-- ============================================
+         TOAST NOTIFICATION CONTAINER
+         ============================================ -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- ============================================
+         SIDEBAR OVERLAY (MOBILE)
+         ============================================ -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- ============================================
+         MOBILE HEADER
+         ============================================ -->
+    <header class="mobile-header" id="mobileHeader">
+        <button class="menu-btn" id="menuBtn" aria-label="Open menu">
+            <i class="fas fa-bars"></i>
+        </button>
+        <span class="app-title">Krishu Drive</span>
+        <button class="theme-btn-mobile" id="themeBtnMobile" aria-label="Toggle theme">
+            <i class="fas fa-moon"></i>
+        </button>
+    </header>
+
+    <!-- ============================================
+         APP CONTAINER
+         ============================================ -->
+    <div class="app-container">
+        <!-- SIDEBAR NAVIGATION -->
+        <nav class="sidebar" id="sidebar" role="navigation" aria-label="Main navigation">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">K</div>
+                <div>
+                    <div class="sidebar-title">Krishu Drive</div>
+                    <div class="sidebar-subtitle">Telegram Cloud Storage</div>
+                </div>
+            </div>
+
+            <ul class="sidebar-nav" id="sidebarNav">
+                <li class="active" data-page="home">
+                    <i class="fas fa-house"></i>
+                    <span>Home</span>
+                </li>
+                <li data-page="uploads">
+                    <i class="fas fa-cloud-arrow-up"></i>
+                    <span>Uploads</span>
+                </li>
+                <li data-page="settings">
+                    <i class="fas fa-gear"></i>
+                    <span>Settings</span>
+                </li>
+                <li data-page="about">
+                    <i class="fas fa-circle-info"></i>
+                    <span>About</span>
+                </li>
+            </ul>
+
+            <div class="sidebar-footer">
+                <div class="connection-status" id="connectionStatus">
+                    <span class="status-dot" id="statusDot"></span>
+                    <span id="statusText">Not connected</span>
+                </div>
+                <button class="theme-toggle-btn" id="themeToggleBtn">
+                    <i class="fas fa-moon" id="themeIcon"></i>
+                    <span id="themeLabel">Dark Mode</span>
+                </button>
+            </div>
+        </nav>
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content" id="mainContent">
+
+            <!-- ============================================
+                 HOME PAGE
+                 ============================================ -->
+            <section class="page active" id="homePage">
+                <div class="page-header">
+                    <h1>Welcome to Krishu Drive</h1>
+                    <p>Your personal cloud storage powered by Telegram</p>
+                </div>
+
+                <!-- Storage Statistics -->
+                <div class="stats-grid" id="statsGrid">
+                    <div class="stat-card">
+                        <div class="stat-icon green"><i class="fas fa-file"></i></div>
+                        <div class="stat-value" id="statTotalFiles">0</div>
+                        <div class="stat-label">Total Files</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon cyan"><i class="fas fa-database"></i></div>
+                        <div class="stat-value" id="statTotalSize">0 B</div>
+                        <div class="stat-label">Storage Used</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon orange"><i class="fas fa-image"></i></div>
+                        <div class="stat-value" id="statImages">0</div>
+                        <div class="stat-label">Images</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon red"><i class="fas fa-video"></i></div>
+                        <div class="stat-value" id="statVideos">0</div>
+                        <div class="stat-label">Videos</div>
+                    </div>
+                </div>
+
+                <!-- Quick Upload Zone -->
+                <div class="quick-upload-zone" id="quickUploadZone">
+                    <div class="upload-icon"><i class="fas fa-cloud-arrow-up"></i></div>
+                    <h3>Drop files here to upload</h3>
+                    <p>or click to browse — supports images, videos, PDFs, ZIP, APK & more</p>
+                    <input type="file" id="quickFileInput" multiple hidden>
+                </div>
+
+                <!-- Upload Progress List -->
+                <div class="upload-progress-list" id="uploadProgressList"></div>
+
+                <!-- Recent Files -->
+                <div class="recent-section" id="recentSection">
+                    <h3><i class="fas fa-clock-rotate-left"></i> Recent Uploads</h3>
+                    <div class="recent-list" id="recentList">
+                        <div class="empty-state">
+                            <i class="fas fa-folder-open"></i>
+                            <h3>No files yet</h3>
+                            <p>Upload your first file to get started</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ============================================
+                 UPLOADS PAGE
+                 ============================================ -->
+            <section class="page" id="uploadsPage">
+                <div class="page-header">
+                    <h1>All Files</h1>
+                    <p>Browse, search, and manage your uploaded files</p>
+                </div>
+
+                <!-- Toolbar -->
+                <div class="toolbar">
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="searchInput" placeholder="Search files...">
+                    </div>
+                    <button class="upload-btn-toolbar" id="uploadBtnToolbar">
+                        <i class="fas fa-plus"></i> Upload
+                    </button>
+                    <div class="sort-dropdown">
+                        <button class="sort-btn" id="sortBtn">
+                            <i class="fas fa-arrow-down-wide-short"></i> Sort
+                        </button>
+                        <div class="sort-menu" id="sortMenu">
+                            <button data-sort="date-desc" class="active"><i class="fas fa-clock"></i> Newest First</button>
+                            <button data-sort="date-asc"><i class="fas fa-clock-rotate-left"></i> Oldest First</button>
+                            <button data-sort="name-asc"><i class="fas fa-arrow-down-a-z"></i> Name A-Z</button>
+                            <button data-sort="name-desc"><i class="fas fa-arrow-up-z-a"></i> Name Z-A</button>
+                            <button data-sort="size-desc"><i class="fas fa-weight-hanging"></i> Largest</button>
+                            <button data-sort="size-asc"><i class="fas fa-feather"></i> Smallest</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Filter Pills -->
+                <div class="filter-pills" id="filterPills">
+                    <button class="filter-pill active" data-filter="all">All</button>
+                    <button class="filter-pill" data-filter="image">Images</button>
+                    <button class="filter-pill" data-filter="video">Videos</button>
+                    <button class="filter-pill" data-filter="document">Documents</button>
+                    <button class="filter-pill" data-filter="archive">Archives</button>
+                    <button class="filter-pill" data-filter="apk">APK</button>
+                    <button class="filter-pill" data-filter="other">Other</button>
+                </div>
+
+                <!-- File Grid -->
+                <div class="files-grid" id="filesGrid"></div>
+
+                <!-- Hidden file input for toolbar upload -->
+                <input type="file" id="toolbarFileInput" multiple hidden>
+            </section>
+
+            <!-- ============================================
+                 SETTINGS PAGE
+                 ============================================ -->
+            <section class="page" id="settingsPage">
+                <div class="page-header">
+                    <h1>Settings</h1>
+                    <p>Configure your Telegram API credentials</p>
+                </div>
+
+                <div class="settings-card">
+                    <h3><i class="fas fa-robot"></i> Telegram Bot Credentials</h3>
+                    <div class="form-group">
+                        <label for="botToken">Bot Token</label>
+                        <input type="password" id="botToken" placeholder="Enter your Telegram Bot Token">
+                        <div class="hint">Get this from @BotFather on Telegram</div>
+                    </div>
+                    <div class="form-group">
+                        <label for="chatId">Chat ID</label>
+                        <input type="text" id="chatId" placeholder="Enter your Chat ID">
+                        <div class="hint">Your numeric Chat ID (e.g., 6548017701)</div>
+                    </div>
+
+                    <h3 style="margin-top: 28px;"><i class="fas fa-key"></i> Telegram API Credentials</h3>
+                    <div class="form-group">
+                        <label for="apiId">API ID</label>
+                        <input type="text" id="apiId" placeholder="Enter your API ID">
+                        <div class="hint">Get this from my.telegram.org</div>
+                    </div>
+                    <div class="form-group">
+                        <label for="apiHash">API Hash</label>
+                        <input type="password" id="apiHash" placeholder="Enter your API Hash">
+                        <div class="hint">Get this from my.telegram.org</div>
+                    </div>
+
+                    <div class="settings-actions">
+                        <button class="btn-primary" id="saveSettingsBtn">
+                            <i class="fas fa-check"></i> Save Credentials
+                        </button>
+                        <button class="btn-secondary" id="testConnectionBtn">
+                            <i class="fas fa-plug"></i> Test Connection
+                        </button>
+                        <button class="btn-danger" id="clearDataBtn">
+                            <i class="fas fa-trash"></i> Clear All Data
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ============================================
+                 ABOUT PAGE
+                 ============================================ -->
+            <section class="page" id="aboutPage">
+                <div class="page-header">
+                    <h1>About</h1>
+                    <p>Learn more about Krishu Telegram Drive</p>
+                </div>
+
+                <div class="about-card">
+                    <div class="about-logo">K</div>
+                    <h2>Krishu Telegram Drive</h2>
+                    <div class="version">Version 1.0.0</div>
+                    <p class="about-desc">
+                        A modern cloud storage solution that leverages the Telegram Bot API to store
+                        and manage your files securely. Upload any file type, get instant shareable links,
+                        and access your data from anywhere — all powered by Telegram's infrastructure.
+                        No backend server required.
+                    </p>
+
+                    <h3 style="font-size: 15px; margin-bottom: 12px;">Features</h3>
+                    <ul class="feature-list">
+                        <li><i class="fas fa-check"></i> Unlimited cloud storage</li>
+                        <li><i class="fas fa-check"></i> Files up to 50 MB each</li>
+                        <li><i class="fas fa-check"></i> Drag-and-drop upload</li>
+                        <li><i class="fas fa-check"></i> Multi-file upload support</li>
+                        <li><i class="fas fa-check"></i> Image & video thumbnails</li>
+                        <li><i class="fas fa-check"></i> Full-screen file preview</li>
+                        <li><i class="fas fa-check"></i> Direct download links</li>
+                        <li><i class="fas fa-check"></i> Search & filter files</li>
+                        <li><i class="fas fa-check"></i> Dark / light mode</li>
+                        <li><i class="fas fa-check"></i> Upload retry system</li>
+                        <li><i class="fas fa-check"></i> Offline metadata cache</li>
+                        <li><i class="fas fa-check"></i> Mobile responsive UI</li>
+                        <li><i class="fas fa-check"></i> File type filters</li>
+                        <li><i class="fas fa-check"></i> Sort options</li>
+                        <li><i class="fas fa-check"></i> Copy shareable links</li>
+                        <li><i class="fas fa-check"></i> Glassmorphism design</li>
+                    </ul>
+
+                    <div style="margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--glass-border);">
+                        <p style="font-size: 12px; color: var(--text-muted);">
+                            Built with vanilla HTML, CSS & JavaScript. No frameworks, no backend.
+                            Your credentials are stored locally in your browser only.
+                        </p>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- ============================================
+         FILE PREVIEW MODAL
+         ============================================ -->
+    <div class="modal-overlay" id="previewModal">
+        <div class="modal-content">
+            <button class="modal-close" id="modalClose" aria-label="Close preview">
+                <i class="fas fa-xmark"></i>
+            </button>
+            <div class="modal-body">
+                <div class="preview-area" id="previewArea"></div>
+                <div class="file-details" id="fileDetails"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================
+         JAVASCRIPT — APP LOGIC
+         ============================================ -->
+    <script>
+    (function() {
+        'use strict';
+
+        /* ============================================
+           APPLICATION STATE
+           ============================================ */
+        const APP = {
+            // Default credentials (pre-filled for convenience)
+            defaults: {
+                botToken: '8987376953:AAHlYdNF8-m_r9Hi7BoL_unDQrCu_swSKAU',
+                chatId: '6548017701',
+                apiId: '38055651',
+                apiHash: 'a3dc84c11a9bbecc05977b73d5b84dda'
+            },
+            // Current credentials loaded from localStorage
+            credentials: {},
+            // IndexedDB references
+            db: null,
+            dbName: 'KrishuTelegramDrive',
+            dbVersion: 1,
+            // Upload queue for retry system
+            uploadQueue: [],
+            // Current filter/sort state
+            currentFilter: 'all',
+            currentSort: 'date-desc',
+            searchQuery: '',
+            // Connection status
+            connected: false
+        };
+
+        /* ============================================
+           UTILITY FUNCTIONS
+           ============================================ */
+
+        /**
+         * Format file size in human-readable format
+         */
+        function formatSize(bytes) {
+            if (bytes === 0) return '0 B';
+            const units = ['B', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(1024));
+            return (bytes / Math.pow(1024, i)).toFixed(i === 0 ? 0 : 1) + ' ' + units[i];
+        }
+
+        /**
+         * Format date to readable string
+         */
+        function formatDate(isoString) {
+            const d = new Date(isoString);
+            const now = new Date();
+            const diff = now - d;
+            // Less than a minute ago
+            if (diff < 60000) return 'Just now';
+            // Less than an hour ago
+            if (diff < 3600000) return Math.floor(diff / 60000) + 'm ago';
+            // Less than a day ago
+            if (diff < 86400000) return Math.floor(diff / 3600000) + 'h ago';
+            // Less than a week ago
+            if (diff < 604800000) return Math.floor(diff / 86400000) + 'd ago';
+            // Otherwise show date
+            return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+        }
+
+        /**
+         * Categorize file by MIME type
+         */
+        function getFileCategory(mimeType, fileName) {
+            if (!mimeType) {
+                // Try to infer from extension
+                const ext = (fileName || '').split('.').pop().toLowerCase();
+                if (['jpg','jpeg','png','gif','webp','bmp','svg','ico'].includes(ext)) return 'image';
+                if (['mp4','webm','mkv','avi','mov','flv','wmv'].includes(ext)) return 'video';
+                if (['pdf','doc','docx','xls','xlsx','ppt','pptx','txt','rtf','odt'].includes(ext)) return 'document';
+                if (['zip','rar','7z','tar','gz','bz2'].includes(ext)) return 'archive';
+                if (ext === 'apk') return 'apk';
+                return 'other';
+            }
+            if (mimeType.startsWith('image/')) return 'image';
+            if (mimeType.startsWith('video/')) return 'video';
+            if (mimeType.startsWith('audio/')) return 'other';
+            if (['application/pdf','application/msword','application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+                 'application/vnd.ms-excel','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+                 'application/vnd.ms-powerpoint','application/vnd.openxmlformats-officedocument.presentationml.presentation',
+                 'text/plain','text/csv','application/rtf'].includes(mimeType)) return 'document';
+            if (['application/zip','application/x-rar-compressed','application/x-7z-compressed',
+                 'application/gzip','application/x-bzip2','application/x-tar'].includes(mimeType)) return 'archive';
+            if (mimeType === 'application/vnd.android.package-archive') return 'apk';
+            return 'other';
+        }
+
+        /**
+         * Get icon class for file category
+         */
+        function getCategoryIcon(category) {
+            const icons = {
+                image: 'fa-image',
+                video: 'fa-video',
+                document: 'fa-file-lines',
+                archive: 'fa-file-zipper',
+                apk: 'fa-android',
+                other: 'fa-file'
+            };
+            return icons[category] || 'fa-file';
+        }
+
+        /**
+         * Get color class for file category
+         */
+        function getCategoryColor(category) {
+            const colors = {
+                image: { bg: 'var(--accent-dim)', color: 'var(--accent)' },
+                video: { bg: 'var(--danger-dim)', color: 'var(--danger)' },
+                document: { bg: 'var(--cyan-dim)', color: 'var(--cyan)' },
+                archive: { bg: 'var(--warning-dim)', color: 'var(--warning)' },
+                apk: { bg: 'var(--accent-dim)', color: 'var(--accent)' },
+                other: { bg: 'var(--card-bg)', color: 'var(--text-muted)' }
+            };
+            return colors[category] || colors.other;
+        }
+
+        /**
+         * Generate a unique ID
+         */
+        function uid() {
+            return Date.now().toString(36) + Math.random().toString(36).substr(2, 9);
+        }
+
+        /* ============================================
+           TOAST NOTIFICATION SYSTEM
+           ============================================ */
+
+        /**
+         * Show a toast notification
+         * @param {string} message - Toast message
+         * @param {string} type - 'success' | 'error' | 'warning' | 'info'
+         * @param {number} duration - Auto-dismiss time in ms
+         */
+        function showToast(message, type = 'info', duration = 4000) {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+
+            const icons = {
+                success: 'fa-circle-check',
+                error: 'fa-circle-xmark',
+                warning: 'fa-triangle-exclamation',
+                info: 'fa-circle-info'
+            };
+
+            toast.innerHTML = `
+                <i class="fas ${icons[type]} toast-icon"></i>
+                <span class="toast-msg">${message}</span>
+                <button class="toast-dismiss" aria-label="Dismiss"><i class="fas fa-xmark"></i></button>
+            `;
+
+            container.appendChild(toast);
+
+            // Dismiss button
+            toast.querySelector('.toast-dismiss').addEventListener('click', () => dismissToast(toast));
+
+            // Auto-dismiss
+            const timer = setTimeout(() => dismissToast(toast), duration);
+            toast._timer = timer;
+        }
+
+        function dismissToast(toast) {
+            if (toast._timer) clearTimeout(toast._timer);
+            toast.classList.add('removing');
+            setTimeout(() => toast.remove(), 300);
+        }
+
+        /* ============================================
+           INDEXEDDB MANAGEMENT
+           Stores file metadata locally for offline access
+           ============================================ */
+
+        /**
+         * Initialize IndexedDB database
+         */
+        function initDB() {
+            return new Promise((resolve, reject) => {
+                const request = indexedDB.open(APP.dbName, APP.dbVersion);
+
+                request.onupgradeneeded = (e) => {
+                    const db = e.target.result;
+                    if (!db.objectStoreNames.contains('files')) {
+                        const store = db.createObjectStore('files', { keyPath: 'id' });
+                        store.createIndex('name', 'name', { unique: false });
+                        store.createIndex('date', 'date', { unique: false });
+                        store.createIndex('category', 'category', { unique: false });
+                        store.createIndex('size', 'size', { unique: false });
+                    }
+                };
+
+                request.onsuccess = (e) => {
+                    APP.db = e.target.result;
+                    resolve(APP.db);
+                };
+
+                request.onerror = (e) => {
+                    console.error('IndexedDB error:', e.target.error);
+                    reject(e.target.error);
+                };
+            });
+        }
+
+        /**
+         * Add a file record to IndexedDB
+         */
+        function addFileRecord(record) {
+            return new Promise((resolve, reject) => {
+                const tx = APP.db.transaction('files', 'readwrite');
+                const store = tx.objectStore('files');
+                const request = store.add(record);
+                request.onsuccess = () => resolve(record);
+                request.onerror = (e) => reject(e.target.error);
+            });
+        }
+
+        /**
+         * Get all file records from IndexedDB
+         */
+        function getAllFiles() {
+            return new Promise((resolve, reject) => {
+                const tx = APP.db.transaction('files', 'readonly');
+                const store = tx.objectStore('files');
+                const request = store.getAll();
+                request.onsuccess = () => resolve(request.result);
+                request.onerror = (e) => reject(e.target.error);
+            });
+        }
+
+        /**
+         * Delete a file record from IndexedDB
+         */
+        function deleteFileRecord(id) {
+            return new Promise((resolve, reject) => {
+                const tx = APP.db.transaction('files', 'readwrite');
+                const store = tx.objectStore('files');
+                const request = store.delete(id);
+                request.onsuccess = () => resolve();
+                request.onerror = (e) => reject(e.target.error);
+            });
+        }
+
+        /**
+         * Clear all file records from IndexedDB
+         */
+        function clearAllFiles() {
+            return new Promise((resolve, reject) => {
+                const tx = APP.db.transaction('files', 'readwrite');
+                const store = tx.objectStore('files');
+                const request = store.clear();
+                request.onsuccess = () => resolve();
+                request.onerror = (e) => reject(e.target.error);
+            });
+        }
+
+        /* ============================================
+           CREDENTIALS MANAGEMENT
+           ============================================ */
+
+        /**
+         * Load credentials from localStorage, falling back to defaults
+         */
+        function loadCredentials() {
+            APP.credentials = {
+                botToken: localStorage.getItem('kd_botToken') || APP.defaults.botToken,
+                chatId: localStorage.getItem('kd_chatId') || APP.defaults.chatId,
+                apiId: localStorage.getItem('kd_apiId') || APP.defaults.apiId,
+                apiHash: localStorage.getItem('kd_apiHash') || APP.defaults.apiHash
+            };
+        }
+
+        /**
+         * Save credentials to localStorage
+         */
+        function saveCredentials() {
+            const botToken = document.getElementById('botToken').value.trim();
+            const chatId = document.getElementById('chatId').value.trim();
+            const apiId = document.getElementById('apiId').value.trim();
+            const apiHash = document.getElementById('apiHash').value.trim();
+
+            // Validate — ensure none are empty
+            if (!botToken || !chatId || !apiId || !apiHash) {
+                showToast('All credential fields are required', 'error');
+                return false;
+            }
+
+            localStorage.setItem('kd_botToken', botToken);
+            localStorage.setItem('kd_chatId', chatId);
+            localStorage.setItem('kd_apiId', apiId);
+            localStorage.setItem('kd_apiHash', apiHash);
+
+            APP.credentials = { botToken, chatId, apiId, apiHash };
+            showToast('Credentials saved successfully', 'success');
+            testConnection();
+            return true;
+        }
+
+        /**
+         * Populate settings form with current credentials
+         */
+        function populateSettingsForm() {
+            document.getElementById('botToken').value = APP.credentials.botToken || '';
+            document.getElementById('chatId').value = APP.credentials.chatId || '';
+            document.getElementById('apiId').value = APP.credentials.apiId || '';
+            document.getElementById('apiHash').value = APP.credentials.apiHash || '';
+        }
+
+        /**
+         * Test Telegram Bot API connection
+         */
+        async function testConnection() {
+            const statusDot = document.getElementById('statusDot');
+            const statusText = document.getElementById('statusText');
+
+            if (!APP.credentials.botToken) {
+                statusDot.className = 'status-dot error';
+                statusText.textContent = 'No token configured';
+                APP.connected = false;
+                return false;
+            }
+
+            try {
+                const response = await fetch(`https://api.telegram.org/bot${APP.credentials.botToken}/getMe`);
+                const data = await response.json();
+
+                if (data.ok) {
+                    statusDot.className = 'status-dot connected';
+                    statusText.textContent = 'Connected as @' + (data.result.username || data.result.first_name);
+                    APP.connected = true;
+                    return true;
+                } else {
+                    statusDot.className = 'status-dot error';
+                    statusText.textContent = 'Invalid token';
+                    APP.connected = false;
+                    return false;
+                }
+            } catch (err) {
+                statusDot.className = 'status-dot error';
+                statusText.textContent = 'Connection failed';
+                APP.connected = false;
+                return false;
+            }
+        }
+
+        /* ============================================
+           THUMBNAIL GENERATION
+           Creates base64 thumbnails for images & videos
+           ============================================ */
+
+        /**
+         * Generate a base64 thumbnail from a File object
+         */
+        function generateThumbnail(file) {
+            return new Promise((resolve) => {
+                const category = getFileCategory(file.type, file.name);
+
+                if (category === 'image') {
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        const img = new Image();
+                        img.onload = () => {
+                            try {
+                                const canvas = document.createElement('canvas');
+                                const maxSize = 200;
+                                let w = img.width, h = img.height;
+                                if (w > h) {
+                                    if (w > maxSize) { h *= maxSize / w; w = maxSize; }
+                                } else {
+                                    if (h > maxSize) { w *= maxSize / h; h = maxSize; }
+                                }
+                                canvas.width = Math.max(1, Math.round(w));
+                                canvas.height = Math.max(1, Math.round(h));
+                                const ctx = canvas.getContext('2d');
+                                ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                                resolve(canvas.toDataURL('image/jpeg', 0.7));
+                            } catch { resolve(null); }
+                        };
+                        img.onerror = () => resolve(null);
+                        img.src = e.target.result;
+                    };
+                    reader.onerror = () => resolve(null);
+                    reader.readAsDataURL(file);
+                } else if (category === 'video') {
+                    try {
+                        const video = document.createElement('video');
+                        video.preload = 'metadata';
+                        video.muted = true;
+                        const objUrl = URL.createObjectURL(file);
+                        video.src = objUrl;
+
+                        video.onloadeddata = () => {
+                            video.currentTime = Math.min(1, video.duration * 0.25);
+                        };
+
+                        video.onseeked = () => {
+                            try {
+                                const canvas = document.createElement('canvas');
+                                const maxSize = 200;
+                                let w = video.videoWidth, h = video.videoHeight;
+                                if (w > h) {
+                                    if (w > maxSize) { h *= maxSize / w; w = maxSize; }
+                                } else {
+                                    if (h > maxSize) { w *= maxSize / h; h = maxSize; }
+                                }
+                                canvas.width = Math.max(1, Math.round(w));
+                                canvas.height = Math.max(1, Math.round(h));
+                                const ctx = canvas.getContext('2d');
+                                ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+                                const thumb = canvas.toDataURL('image/jpeg', 0.7);
+                                URL.revokeObjectURL(objUrl);
+                                resolve(thumb);
+                            } catch { URL.revokeObjectURL(objUrl); resolve(null); }
+                        };
+
+                        video.onerror = () => { URL.revokeObjectURL(objUrl); resolve(null); };
+
+                        // Timeout fallback for videos that don't fire onseeked
+                        setTimeout(() => resolve(null), 5000);
+                    } catch { resolve(null); }
+                } else {
+                    resolve(null);
+                }
+            });
+        }
+
+        /* ============================================
+           TELEGRAM BOT API FUNCTIONS
+           ============================================ */
+
+        /**
+         * Upload a file to Telegram using Bot API sendDocument
+         * Uses XMLHttpRequest for progress tracking
+         */
+        function uploadToTelegram(file, onProgress) {
+            return new Promise((resolve, reject) => {
+                const { botToken, chatId } = APP.credentials;
+
+                if (!botToken || !chatId) {
+                    reject(new Error('Bot Token and Chat ID are required'));
+                    return;
+                }
+
+                const formData = new FormData();
+                formData.append('document', file);
+                formData.append('chat_id', chatId);
+
+                const xhr = new XMLHttpRequest();
+                xhr.open('POST', `https://api.telegram.org/bot${botToken}/sendDocument`);
+
+                // Track upload progress
+                xhr.upload.onprogress = (e) => {
+                    if (e.lengthComputable && onProgress) {
+                        onProgress(Math.round((e.loaded / e.total) * 100));
+                    }
+                };
+
+                xhr.onload = () => {
+                    try {
+                        const data = JSON.parse(xhr.responseText);
+                        if (data.ok && data.result) {
+                            resolve(data.result);
+                        } else {
+                            reject(new Error(data.description || 'Upload failed'));
+                        }
+                    } catch {
+                        reject(new Error('Invalid response from Telegram'));
+                    }
+                };
+
+                xhr.onerror = () => reject(new Error('Network error — check your connection'));
+                xhr.ontimeout = () => reject(new Error('Request timed out'));
+
+                xhr.timeout = 300000; // 5 minute timeout for large files
+                xhr.send(formData);
+            });
+        }
+
+        /**
+         * Get file path from Telegram using file_id
+         */
+        async function getFilePath(fileId) {
+            const { botToken } = APP.credentials;
+            const response = await fetch(`https://api.telegram.org/bot${botToken}/getFile?file_id=${fileId}`);
+            const data = await response.json();
+            if (data.ok) return data.result.file_path;
+            throw new Error(data.description || 'Failed to get file path');
+        }
+
+        /**
+         * Construct a direct download URL from file_path
+         */
+        function getDownloadUrl(filePath) {
+            return `https://api.telegram.org/file/bot${APP.credentials.botToken}/${filePath}`;
+        }
+
+        /**
+         * Delete a message from Telegram chat
+         */
+        async function deleteTelegramMessage(messageId) {
+            const { botToken, chatId } = APP.credentials;
+            const response = await fetch(
+                `https://api.telegram.org/bot${botToken}/deleteMessage?chat_id=${chatId}&message_id=${messageId}`
+            );
+            const data = await response.json();
+            return data.ok;
+        }
+
+        /* ============================================
+           FILE UPLOAD HANDLER
+           Manages single/multi-file uploads with progress
+           ============================================ */
+
+        /**
+         * Process an array of files for upload
+         */
+        async function handleFileUpload(files) {
+            if (!files || files.length === 0) return;
+
+            // Validate credentials before uploading
+            if (!APP.credentials.botToken || !APP.credentials.chatId) {
+                showToast('Please configure your Telegram credentials first', 'error');
+                navigateTo('settings');
+                return;
+            }
+
+            for (const file of files) {
+                // Check file size (50MB Telegram limit)
+                if (file.size > 50 * 1024 * 1024) {
+                    showToast(`${file.name} exceeds 50MB limit`, 'warning');
+                    continue;
+                }
+
+                await uploadSingleFile(file);
+            }
+        }
+
+        /**
+         * Upload a single file with progress tracking & retry support
+         */
+        async function uploadSingleFile(file, retryId = null) {
+            const fileId = retryId || uid();
+            const category = getFileCategory(file.type, file.name);
+            const colorStyle = getCategoryColor(category);
+
+            // Create progress UI element
+            const progressList = document.getElementById('uploadProgressList');
+            const itemEl = document.createElement('div');
+            itemEl.className = 'upload-item';
+            itemEl.id = `upload-${fileId}`;
+            itemEl.innerHTML = `
+                <div class="file-icon-sm" style="background:${colorStyle.bg};color:${colorStyle.color}">
+                    <i class="fas ${getCategoryIcon(category)}"></i>
+                </div>
+                <div class="upload-info">
+                    <div class="upload-name">${file.name}</div>
+                    <div class="upload-size">${formatSize(file.size)}</div>
+                    <div class="progress-bar-container">
+                        <div class="progress-bar" id="progress-${fileId}"></div>
+                    </div>
+                </div>
+                <span class="upload-status uploading" id="status-${fileId}">0%</span>
+            `;
+            progressList.prepend(itemEl);
+
+            // Generate thumbnail while uploading
+            const thumbnailPromise = generateThumbnail(file);
+
+            try {
+                // Upload to Telegram with progress callback
+                const result = await uploadToTelegram(file, (progress) => {
+                    const bar = document.getElementById(`progress-${fileId}`);
+                    const status = document.getElementById(`status-${fileId}`);
+                    if (bar) bar.style.width = progress + '%';
+                    if (status) status.textContent = progress + '%';
+                });
+
+                // Get file path for download link
+                const doc = result.document || result.video || result.photo?.[result.photo.length - 1];
+                const telegramFileId = doc?.file_id;
+                const messageId = result.message_id;
+
+                let filePath = '';
+                let downloadUrl = '';
+                try {
+                    filePath = await getFilePath(telegramFileId);
+                    downloadUrl = getDownloadUrl(filePath);
+                } catch (e) {
+                    // Non-critical — file still uploaded, just no direct link yet
+                    console.warn('Could not get file path:', e);
+                }
+
+                // Get thumbnail
+                const thumbnail = await thumbnailPromise;
+
+                // Build the file record
+                const record = {
+                    id: fileId,
+                    name: file.name,
+                    size: file.size,
+                    mimeType: file.type || 'application/octet-stream',
+                    category: category,
+                    date: new Date().toISOString(),
+                    telegramFileId: telegramFileId,
+                    messageId: messageId,
+                    filePath: filePath,
+                    downloadUrl: downloadUrl,
+                    thumbnail: thumbnail
+                };
+
+                // Save to IndexedDB
+                await addFileRecord(record);
+
+                // Update UI to success
+                const status = document.getElementById(`status-${fileId}`);
+                if (status) {
+                    status.className = 'upload-status success';
+                    status.textContent = 'Done';
+                }
+
+                showToast(`${file.name} uploaded successfully`, 'success');
+                refreshUI();
+
+                // Auto-remove progress item after a delay
+                setTimeout(() => {
+                    const el = document.getElementById(`upload-${fileId}`);
+                    if (el) {
+                        el.style.opacity = '0';
+                        el.style.transform = 'translateX(20px)';
+                        setTimeout(() => el.remove(), 300);
+                    }
+                }, 3000);
+
+            } catch (error) {
+                // Update UI to error state
+                const status = document.getElementById(`status-${fileId}`);
+                if (status) {
+                    status.className = 'upload-status error';
+                    status.textContent = 'Failed';
+                }
+                const bar = document.getElementById(`progress-${fileId}`);
+                if (bar) bar.style.background = 'var(--danger)';
+
+                // Add retry button
+                const itemEl = document.getElementById(`upload-${fileId}`);
+                if (itemEl) {
+                    const retryBtn = document.createElement('button');
+                    retryBtn.className = 'retry-btn';
+                    retryBtn.textContent = 'Retry';
+                    retryBtn.addEventListener('click', () => {
+                        itemEl.remove();
+                        uploadSingleFile(file, fileId);
+                    });
+                    itemEl.appendChild(retryBtn);
+                }
+
+                showToast(`Failed to upload ${file.name}: ${error.message}`, 'error');
+            }
+        }
+
+        /* ============================================
+           FILE OPERATIONS (Download, Delete, Copy)
+           ============================================ */
+
+        /**
+         * Download a file by its record ID
+         */
+        async function downloadFile(record) {
+            try {
+                if (!record.downloadUrl) {
+                    // Try to get the file path again
+                    const filePath = await getFilePath(record.telegramFileId);
+                    record.downloadUrl = getDownloadUrl(filePath);
+                    // Update record in IndexedDB (we'd need a put method, simplified here)
+                }
+
+                if (record.downloadUrl) {
+                    window.open(record.downloadUrl, '_blank');
+                    showToast(`Downloading ${record.name}`, 'info');
+                } else {
+                    showToast('Download link not available', 'error');
+                }
+            } catch (err) {
+                showToast('Failed to get download link: ' + err.message, 'error');
+            }
+        }
+
+        /**
+         * Delete a file from both Telegram and local storage
+         */
+        async function deleteFile(record) {
+            try {
+                // Delete from Telegram
+                if (record.messageId) {
+                    await deleteTelegramMessage(record.messageId);
+                }
+                // Delete from IndexedDB
+                await deleteFileRecord(record.id);
+                showToast(`${record.name} deleted`, 'success');
+                refreshUI();
+            } catch (err) {
+                // If Telegram delete fails, still remove from local
+                await deleteFileRecord(record.id);
+                showToast(`Removed ${record.name} from local storage`, 'warning');
+                refreshUI();
+            }
+        }
+
+        /**
+         * Copy the file download link to clipboard
+         */
+        async function copyFileLink(record) {
+            try {
+                let url = record.downloadUrl;
+                if (!url) {
+                    const filePath = await getFilePath(record.telegramFileId);
+                    url = getDownloadUrl(filePath);
+                }
+
+                await navigator.clipboard.writeText(url);
+                showToast('Link copied to clipboard', 'success');
+            } catch (err) {
+                showToast('Failed to copy link', 'error');
+            }
+        }
+
+        /* ============================================
+           UI RENDERING
+           ============================================ */
+
+        /**
+         * Refresh all dynamic UI elements
+         */
+        async function refreshUI() {
+            const files = await getAllFiles();
+            renderStats(files);
+            renderRecentFiles(files);
+            renderFilesGrid(files);
+        }
+
+        /**
+         * Render storage statistics on Home page
+         */
+        function renderStats(files) {
+            const totalFiles = files.length;
+            const totalSize = files.reduce((sum, f) => sum + f.size, 0);
+            const images = files.filter(f => f.category === 'image').length;
+            const videos = files.filter(f => f.category === 'video').length;
+
+            document.getElementById('statTotalFiles').textContent = totalFiles;
+            document.getElementById('statTotalSize').textContent = formatSize(totalSize);
+            document.getElementById('statImages').textContent = images;
+            document.getElementById('statVideos').textContent = videos;
+        }
+
+        /**
+         * Render recent files list on Home page
+         */
+        function renderRecentFiles(files) {
+            const container = document.getElementById('recentList');
+
+            // Sort by date, most recent first, take top 5
+            const recent = [...files]
+                .sort((a, b) => new Date(b.date) - new Date(a.date))
+                .slice(0, 5);
+
+            if (recent.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-folder-open"></i>
+                        <h3>No files yet</h3>
+                        <p>Upload your first file to get started</p>
+                    </div>`;
+                return;
+            }
+
+            container.innerHTML = recent.map(file => {
+                const catColor = getCategoryColor(file.category);
+                return `
+                    <div class="recent-item" data-id="${file.id}">
+                        <div class="recent-icon" style="background:${catColor.bg};color:${catColor.color}">
+                            <i class="fas ${getCategoryIcon(file.category)}"></i>
+                        </div>
+                        <div class="recent-info">
+                            <div class="recent-name">${escapeHtml(file.name)}</div>
+                            <div class="recent-meta">${formatSize(file.size)} &middot; ${formatDate(file.date)}</div>
+                        </div>
+                        <span class="recent-action"><i class="fas fa-chevron-right"></i></span>
+                    </div>`;
+            }).join('');
+
+            // Click handler — open preview
+            container.querySelectorAll('.recent-item').forEach(item => {
+                item.addEventListener('click', () => {
+                    const file = recent.find(f => f.id === item.dataset.id);
+                    if (file) openPreview(file);
+                });
+            });
+        }
+
+        /**
+         * Render file cards grid on Uploads page
+         */
+        function renderFilesGrid(files) {
+            const container = document.getElementById('filesGrid');
+
+            // Apply search filter
+            let filtered = files;
+            if (APP.searchQuery) {
+                const q = APP.searchQuery.toLowerCase();
+                filtered = filtered.filter(f => f.name.toLowerCase().includes(q));
+            }
+
+            // Apply category filter
+            if (APP.currentFilter !== 'all') {
+                filtered = filtered.filter(f => f.category === APP.currentFilter);
+            }
+
+            // Apply sort
+            filtered = sortFiles(filtered, APP.currentSort);
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state" style="grid-column: 1 / -1;">
+                        <i class="fas fa-search"></i>
+                        <h3>No files found</h3>
+                        <p>${APP.searchQuery ? 'Try a different search term' : 'Upload some files to see them here'}</p>
+                    </div>`;
+                return;
+            }
+
+            container.innerHTML = filtered.map(file => {
+                const catColor = getCategoryColor(file.category);
+                const hasThumbnail = file.thumbnail && (file.category === 'image' || file.category === 'video');
+                const typeLabel = file.category === 'apk' ? 'APK' :
+                                  file.category === 'archive' ? 'ZIP' :
+                                  file.mimeType?.split('/')[1]?.toUpperCase()?.substring(0,4) || 'FILE';
+
+                return `
+                    <div class="file-card" data-id="${file.id}">
+                        <div class="thumbnail" data-id="${file.id}">
+                            ${hasThumbnail
+                                ? `<img src="${file.thumbnail}" alt="${escapeHtml(file.name)}" loading="lazy">
+                                   ${file.category === 'video' ? '<div class="play-overlay"><i class="fas fa-play"></i></div>' : ''}`
+                                : `<i class="fas ${getCategoryIcon(file.category)} file-type-icon" style="color:${catColor.color}"></i>`
+                            }
+                            <span class="file-type-badge">${typeLabel}</span>
+                        </div>
+                        <div class="card-body">
+                            <div class="file-name" title="${escapeHtml(file.name)}">${escapeHtml(file.name)}</div>
+                            <div class="file-meta">
+                                <span><i class="fas fa-weight-hanging"></i> ${formatSize(file.size)}</span>
+                                <span><i class="fas fa-clock"></i> ${formatDate(file.date)}</span>
+                            </div>
+                            <div class="card-actions">
+                                <button class="action-btn download" data-id="${file.id}" title="Download">
+                                    <i class="fas fa-download"></i>
+                                </button>
+                                <button class="action-btn copy" data-id="${file.id}" title="Copy link">
+                                    <i class="fas fa-link"></i>
+                                </button>
+                                <button class="action-btn delete" data-id="${file.id}" title="Delete">
+                                    <i class="fas fa-trash-can"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>`;
+            }).join('');
+
+            // Event listeners for card actions
+            container.querySelectorAll('.thumbnail').forEach(el => {
+                el.addEventListener('click', () => {
+                    const file = filtered.find(f => f.id === el.dataset.id);
+                    if (file) openPreview(file);
+                });
+            });
+
+            container.querySelectorAll('.action-btn.download').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const file = filtered.find(f => f.id === btn.dataset.id);
+                    if (file) downloadFile(file);
+                });
+            });
+
+            container.querySelectorAll('.action-btn.copy').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const file = filtered.find(f => f.id === btn.dataset.id);
+                    if (file) copyFileLink(file);
+                });
+            });
+
+            container.querySelectorAll('.action-btn.delete').forEach(btn => {
+                btn.addEventListener('click', async (e) => {
+                    e.stopPropagation();
+                    const file = filtered.find(f => f.id === btn.dataset.id);
+                    if (file) {
+                        // Confirm delete with a custom inline approach
+                        const card = btn.closest('.file-card');
+                        if (card.dataset.confirmDelete) {
+                            await deleteFile(file);
+                        } else {
+                            card.dataset.confirmDelete = 'true';
+                            btn.innerHTML = '<i class="fas fa-check"></i> Confirm';
+                            btn.style.background = 'var(--danger-dim)';
+                            btn.style.color = 'var(--danger)';
+                            setTimeout(() => {
+                                delete card.dataset.confirmDelete;
+                                btn.innerHTML = '<i class="fas fa-trash-can"></i>';
+                                btn.style.background = '';
+                                btn.style.color = '';
+                            }, 3000);
+                        }
+                    }
+                });
+            });
+        }
+
+        /**
+         * Sort files array based on sort key
+         */
+        function sortFiles(files, sortKey) {
+            const sorted = [...files];
+            switch (sortKey) {
+                case 'date-desc': return sorted.sort((a, b) => new Date(b.date) - new Date(a.date));
+                case 'date-asc': return sorted.sort((a, b) => new Date(a.date) - new Date(b.date));
+                case 'name-asc': return sorted.sort((a, b) => a.name.localeCompare(b.name));
+                case 'name-desc': return sorted.sort((a, b) => b.name.localeCompare(a.name));
+                case 'size-desc': return sorted.sort((a, b) => b.size - a.size);
+                case 'size-asc': return sorted.sort((a, b) => a.size - b.size);
+                default: return sorted;
+            }
+        }
+
+        /**
+         * Escape HTML to prevent XSS
+         */
+        function escapeHtml(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        /* ============================================
+           FILE PREVIEW MODAL
+           ============================================ */
+
+        /**
+         * Open full-screen preview modal for a file
+         */
+        function openPreview(file) {
+            const modal = document.getElementById('previewModal');
+            const previewArea = document.getElementById('previewArea');
+            const fileDetails = document.getElementById('fileDetails');
+
+            // Build preview content based on file type
+            if (file.category === 'image' && file.downloadUrl) {
+                previewArea.innerHTML = `<img src="${file.downloadUrl}" alt="${escapeHtml(file.name)}">`;
+            } else if (file.category === 'video' && file.downloadUrl) {
+                previewArea.innerHTML = `<video controls src="${file.downloadUrl}" style="max-width:100%;max-height:500px;"></video>`;
+            } else if (file.category === 'image' && file.thumbnail) {
+                previewArea.innerHTML = `<img src="${file.thumbnail}" alt="${escapeHtml(file.name)}">`;
+            } else {
+                const catColor = getCategoryColor(file.category);
+                previewArea.innerHTML = `<i class="fas ${getCategoryIcon(file.category)} large-icon" style="color:${catColor.color}"></i>`;
+            }
+
+            // File details
+            fileDetails.innerHTML = `
+                <div class="detail-item">
+                    <div class="detail-label">File Name</div>
+                    <div class="detail-value">${escapeHtml(file.name)}</div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">File Size</div>
+                    <div class="detail-value">${formatSize(file.size)}</div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">Upload Date</div>
+                    <div class="detail-value">${new Date(file.date).toLocaleString()}</div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">Category</div>
+                    <div class="detail-value" style="text-transform:capitalize">${file.category}</div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">MIME Type</div>
+                    <div class="detail-value">${file.mimeType || 'Unknown'}</div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">Telegram File ID</div>
+                    <div class="detail-value" style="font-size:11px;word-break:break-all;">${file.telegramFileId || 'N/A'}</div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">Message ID</div>
+                    <div class="detail-value">${file.messageId || 'N/A'}</div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">Download Link</div>
+                    <div class="detail-value" style="font-size:11px;word-break:break-all;">
+                        ${file.downloadUrl
+                            ? `<a href="${file.downloadUrl}" target="_blank" style="color:var(--accent)">Open link</a>`
+                            : 'Not available'}
+                    </div>
+                </div>
+            `;
+
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        /**
+         * Close preview modal
+         */
+        function closePreview() {
+            const modal = document.getElementById('previewModal');
+            const previewArea = document.getElementById('previewArea');
+            modal.classList.remove('active');
+            document.body.style.overflow = '';
+
+            // Stop any playing video
+            const video = previewArea.querySelector('video');
+            if (video) video.pause();
+        }
+
+        /* ============================================
+           NAVIGATION
+           ============================================ */
+
+        /**
+         * Navigate to a page by name
+         */
+        function navigateTo(pageName) {
+            // Update sidebar active state
+            document.querySelectorAll('#sidebarNav li').forEach(li => {
+                li.classList.toggle('active', li.dataset.page === pageName);
+            });
+
+            // Show active page, hide others
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.toggle('active', page.id === pageName + 'Page');
+            });
+
+            // Close sidebar on mobile
+            closeSidebar();
+        }
+
+        function closeSidebar() {
+            document.getElementById('sidebar').classList.remove('open');
+            document.getElementById('sidebarOverlay').classList.remove('active');
+        }
+
+        /* ============================================
+           THEME TOGGLE
+           ============================================ */
+
+        function toggleTheme() {
+            const html = document.documentElement;
+            const current = html.getAttribute('data-theme');
+            const next = current === 'dark' ? 'light' : 'dark';
+            html.setAttribute('data-theme', next);
+            localStorage.setItem('kd_theme', next);
+            updateThemeUI(next);
+        }
+
+        function updateThemeUI(theme) {
+            const icon = document.getElementById('themeIcon');
+            const label = document.getElementById('themeLabel');
+            const mobileIcon = document.querySelector('#themeBtnMobile i');
+
+            if (theme === 'dark') {
+                icon.className = 'fas fa-moon';
+                label.textContent = 'Dark Mode';
+                if (mobileIcon) mobileIcon.className = 'fas fa-moon';
+            } else {
+                icon.className = 'fas fa-sun';
+                label.textContent = 'Light Mode';
+                if (mobileIcon) mobileIcon.className = 'fas fa-sun';
+            }
+
+            // Update theme-color meta
+            document.querySelector('meta[name="theme-color"]').content =
+                theme === 'dark' ? '#0a0e17' : '#f0f2f5';
+        }
+
+        /* ============================================
+           DRAG & DROP HANDLING
+           ============================================ */
+
+        function setupDragDrop() {
+            const uploadZone = document.getElementById('quickUploadZone');
+            let dragCounter = 0;
+
+            // Prevent default drag behavior on entire document
+            document.addEventListener('dragover', (e) => e.preventDefault());
+            document.addEventListener('drop', (e) => e.preventDefault());
+
+            // Upload zone specific events
+            uploadZone.addEventListener('dragenter', (e) => {
+                e.preventDefault();
+                dragCounter++;
+                uploadZone.classList.add('drag-over');
+            });
+
+            uploadZone.addEventListener('dragleave', (e) => {
+                e.preventDefault();
+                dragCounter--;
+                if (dragCounter <= 0) {
+                    dragCounter = 0;
+                    uploadZone.classList.remove('drag-over');
+                }
+            });
+
+            uploadZone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                dragCounter = 0;
+                uploadZone.classList.remove('drag-over');
+                const files = Array.from(e.dataTransfer.files);
+                if (files.length > 0) handleFileUpload(files);
+            });
+
+            // Click to browse
+            uploadZone.addEventListener('click', () => {
+                document.getElementById('quickFileInput').click();
+            });
+        }
+
+        /* ============================================
+           EVENT LISTENERS SETUP
+           ============================================ */
+
+        function setupEventListeners() {
+            // --- Sidebar navigation ---
+            document.querySelectorAll('#sidebarNav li').forEach(li => {
+                li.addEventListener('click', () => navigateTo(li.dataset.page));
+            });
+
+            // --- Mobile menu ---
+            document.getElementById('menuBtn').addEventListener('click', () => {
+                document.getElementById('sidebar').classList.add('open');
+                document.getElementById('sidebarOverlay').classList.add('active');
+            });
+
+            document.getElementById('sidebarOverlay').addEventListener('click', closeSidebar);
+
+            // --- Theme toggle ---
+            document.getElementById('themeToggleBtn').addEventListener('click', toggleTheme);
+            document.getElementById('themeBtnMobile').addEventListener('click', toggleTheme);
+
+            // --- Settings form ---
+            document.getElementById('saveSettingsBtn').addEventListener('click', saveCredentials);
+            document.getElementById('testConnectionBtn').addEventListener('click', async () => {
+                showToast('Testing connection...', 'info');
+                const ok = await testConnection();
+                showToast(ok ? 'Connection successful!' : 'Connection failed — check your credentials', ok ? 'success' : 'error');
+            });
+            document.getElementById('clearDataBtn').addEventListener('click', async () => {
+                const btn = document.getElementById('clearDataBtn');
+                if (btn.dataset.confirm) {
+                    await clearAllFiles();
+                    localStorage.removeItem('kd_botToken');
+                    localStorage.removeItem('kd_chatId');
+                    localStorage.removeItem('kd_apiId');
+                    localStorage.removeItem('kd_apiHash');
+                    loadCredentials();
+                    populateSettingsForm();
+                    showToast('All data cleared', 'success');
+                    refreshUI();
+                    delete btn.dataset.confirm;
+                    btn.textContent = 'Clear All Data';
+                } else {
+                    btn.dataset.confirm = 'true';
+                    btn.textContent = 'Click again to confirm';
+                    setTimeout(() => {
+                        delete btn.dataset.confirm;
+                        btn.textContent = 'Clear All Data';
+                    }, 3000);
+                }
+            });
+
+            // --- File inputs ---
+            document.getElementById('quickFileInput').addEventListener('change', (e) => {
+                const files = Array.from(e.target.files);
+                if (files.length > 0) handleFileUpload(files);
+                e.target.value = ''; // Reset so same file can be re-uploaded
+            });
+
+            document.getElementById('toolbarFileInput').addEventListener('change', (e) => {
+                const files = Array.from(e.target.files);
+                if (files.length > 0) handleFileUpload(files);
+                e.target.value = '';
+            });
+
+            // --- Upload button in toolbar ---
+            document.getElementById('uploadBtnToolbar').addEventListener('click', () => {
+                document.getElementById('toolbarFileInput').click();
+            });
+
+            // --- Search ---
+            document.getElementById('searchInput').addEventListener('input', (e) => {
+                APP.searchQuery = e.target.value;
+                refreshUI();
+            });
+
+            // --- Filter pills ---
+            document.getElementById('filterPills').addEventListener('click', (e) => {
+                const pill = e.target.closest('.filter-pill');
+                if (!pill) return;
+
+                document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+                pill.classList.add('active');
+                APP.currentFilter = pill.dataset.filter;
+                refreshUI();
+            });
+
+            // --- Sort dropdown ---
+            document.getElementById('sortBtn').addEventListener('click', (e) => {
+                e.stopPropagation();
+                document.getElementById('sortMenu').classList.toggle('open');
+            });
+
+            document.addEventListener('click', () => {
+                document.getElementById('sortMenu').classList.remove('open');
+            });
+
+            document.getElementById('sortMenu').addEventListener('click', (e) => {
+                const btn = e.target.closest('button[data-sort]');
+                if (!btn) return;
+
+                APP.currentSort = btn.dataset.sort;
+                document.querySelectorAll('#sortMenu button').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                document.getElementById('sortMenu').classList.remove('open');
+                refreshUI();
+            });
+
+            // --- Preview modal close ---
+            document.getElementById('modalClose').addEventListener('click', closePreview);
+            document.getElementById('previewModal').addEventListener('click', (e) => {
+                if (e.target === e.currentTarget) closePreview();
+            });
+
+            // --- Keyboard shortcut: Escape closes modal ---
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') closePreview();
+            });
+
+            // --- Drag & drop setup ---
+            setupDragDrop();
+        }
+
+        /* ============================================
+           INITIALIZATION
+           ============================================ */
+
+        async function init() {
+            // Load saved theme
+            const savedTheme = localStorage.getItem('kd_theme') || 'dark';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+            updateThemeUI(savedTheme);
+
+            // Load credentials
+            loadCredentials();
+            populateSettingsForm();
+
+            // Initialize IndexedDB
+            try {
+                await initDB();
+            } catch (err) {
+                showToast('Failed to initialize local database', 'error');
+                console.error(err);
+            }
+
+            // Setup all event listeners
+            setupEventListeners();
+
+            // Test Telegram connection
+            testConnection();
+
+            // Render initial UI
+            refreshUI();
+        }
+
+        // Start the app when DOM is ready
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', init);
+        } else {
+            init();
+        }
+
+        /* ============================================
+           PWA SERVICE WORKER (Inline registration)
+           The actual SW file would need to be served separately,
+           but we include the registration code here.
+           ============================================ */
+        if ('serviceWorker' in navigator) {
+            // Service worker would be registered here in production:
+            // navigator.serviceWorker.register('/sw.js');
+            // For a single-file app, we skip actual registration
+            // but the PWA manifest is already linked in the <head>
+            console.log('PWA: Service Worker API available. In production, register a service worker for offline support.');
+        }
+
+    })();
+    </script>
+</body>
+</html>
